@@ -227,13 +227,11 @@ npm run memory:new -- 2026-12-21 "标题" "旅行,日常生活"   # 生成新记
 
 ## 部署到 GitHub Pages
 
-仓库已经包含 `.github/workflows/deploy.yml`。首次部署前需要你在 GitHub 网页上操作一次：
+仓库已经包含 `.github/workflows/deploy.yml`，并且 Pages 来源已配置为 **GitHub Actions**（`build_type: workflow`），无需再手动切换。部署流程：
 
-1. 把项目推送到 GitHub 仓库（当前仓库为 `Rakuhane/Rakuhane.github.io`，用户主页仓库）。
-2. 打开仓库 **Settings → Pages**。
-3. **Build and deployment → Source** 选择 **GitHub Actions**。
-4. 推送一次到 `main`（或在 **Actions** 页手动运行 “Deploy to GitHub Pages”）。
-5. 等待 Actions 变绿，访问地址：
+1. 把项目推送到 GitHub 仓库（当前仓库为 `Rakuhane/Rakuhane.github.io`，用户主页仓库，公开仓库）。
+2. 推送到 `main` 后，Actions 自动运行 “Deploy to GitHub Pages”（也可以在 **Actions** 页手动 Run workflow）。
+3. 等待 Actions 变绿，访问地址：
    - 用户主页仓库：`https://<用户名>.github.io/`
    - 普通仓库：`https://<用户名>.github.io/<仓库名>/`
 
@@ -244,8 +242,9 @@ npm run memory:new -- 2026-12-21 "标题" "旅行,日常生活"   # 生成新记
 - 工作流会在部署前运行 `npm run validate`、`npm test`、`npm run build`，任何一步失败都不会发布。
 - 构建产物在 `dist/`，由 Actions 上传并发布，不需要把 `dist/` 提交到仓库。
 - 页面使用 hash 路由，刷新 `#/timeline`、`#/memory/<id>` 等地址都会正常显示，不会 404。
-- GitHub Pages 自动提供 HTTPS；如果暂时没有生效，稍等几分钟或重新运行一次工作流。
+- GitHub Pages 自动提供 HTTPS（当前已开启 HTTPS 强制）。
 - 写入 NFC 卡片的地址就是上面的 Pages 地址，例如 `https://rakuhane.github.io/`。
+- 如果以后换了仓库或账号，需要在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**，并修改 `README` 里的地址说明。
 
 ## 测试
 
@@ -255,6 +254,7 @@ npm test           # 单元测试
 npm run build
 npm run test:e2e        # 端到端测试（本机 Chrome/Edge）
 npm run test:responsive # 响应式与补充测试（本机 Chrome/Edge）
+npm run test:live       # 线上站点检查（需联网，经本机代理，默认代理 127.0.0.1:7897）
 ```
 
 - 单元测试覆盖：日期解析与校验、相识天数（含跨月/跨年/闰年/夏令时边界）、下一个纪念日、日期格式化、排序、分类/年份筛选、按年分组、分类收集、资源路径拼接、缩略图回退、文本转义、页面渲染、hash 路由、筛选 query 往返、多图渲染、XSS 转义、图片工具函数。

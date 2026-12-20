@@ -13,6 +13,7 @@
     "test": "node --test tests/unit/*.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "test:responsive": "node tests/e2e-responsive.mjs",
+    "test:live": "node tests/live-check.mjs",
     "images:optimize": "node scripts/optimize-images.mjs"
   },
   "engines": {

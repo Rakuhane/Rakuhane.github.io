@@ -88,15 +88,23 @@
 - 详情页大图打开时浏览器后退会关闭大图
 - 无第三方脚本/统计：页面运行时除本机地址外无外部请求（本机安全软件注入的请求会被忽略并计数提示）；同时静态扫描构建产物，没有引用外部脚本/样式/图片（仅保留 SVG 命名空间和 GitHub Pages 地址）
 
-## 5. 手工检查项与部署验证
+## 5. 线上部署验证（已完成）
 
-以下项目需要联网和 GitHub 权限，无法在本地完全自动化，交付时请按 README 操作：
+- 仓库：`https://github.com/Rakuhane/Rakuhane.github.io`（公开仓库，`main` 分支）
+- GitHub Pages 设置：已通过 GitHub API 将 Source 从 “Deploy from a branch” 切换为 **GitHub Actions**（`build_type: workflow`），`https_enforced: true`
+- Actions 工作流 “Deploy to GitHub Pages”（`.github/workflows/deploy.yml`）：
+  - 首次 push 触发运行 `50668940941`，build 与 deploy 全部成功；切换 Pages 来源后重跑（attempt 2）同样全部成功：Checkout、Setup Node.js、Install dependencies、Validate content、Run unit tests、Build site、Upload Pages artifact、Deploy to GitHub Pages 均为 success
+  - 线上地址：`https://rakuhane.github.io/`，HTTPS 正常（`Last-Modified` 更新为部署时间）
+  - 线上产物：`index.html` 已引用构建后的 `./assets/index-*.js` 与 `./assets/index-*.css`；`images/optimized/cover/cover.webp`、`images/optimized/memories/2026-12-20/01.webp`、`favicon.svg`、`.nojekyll` 均返回 200
+- 浏览器实测线上站点（无头 Chrome，390×844 移动视口，经本机代理访问）：
+  - 首页标题/主标题、图片全部加载、天数统计正常、无横向溢出
+  - 时间轴显示 6 条记录、按日期倒序、VRChat 分类筛选结果为 1 条、清除筛选正常
+  - 详情页 `#/memory/20261220-001` 正常，大图打开后图片加载成功、Esc 可关闭，刷新详情页仍正常
+  - 未知 id 显示 404 页面；控制台无错误、无失败请求（已忽略本机安全软件注入请求）
 
-- [ ] 推送到 GitHub 后，仓库 **Settings → Pages → Source** 选择 **GitHub Actions**
-- [ ] 工作流 “Deploy to GitHub Pages” 变绿
-- [ ] 访问 `https://rakuhane.github.io/`，确认 HTTPS 正常、手机可打开
-- [ ] 手机刷新 `#/timeline`、`#/memory/<id>` 不 404（hash 路由本身不会请求服务器，仍建议实测）
-- [ ] 真实 iOS Safari / Android Chrome 上测试触摸滑动、NFC 卡片写入地址并轻触打开
+仍建议在真实手机上做的检查（需要设备）：
+
+- [ ] 用真实 iOS Safari / Android Chrome 打开 `https://rakuhane.github.io/`，测试触摸滑动大图、NFC 卡片写入地址并轻触打开
 - [ ] 替换示例占位图、网站名称、头像和纪念日后再部署
 
 ## 6. 测试中发现并修复的问题
