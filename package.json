@@ -1,0 +1,26 @@
+{
+  "name": "two-memories",
+  "version": "1.0.0",
+  "private": true,
+  "description": "两个人的私人纪念相册 —— 纯静态网站，部署于 GitHub Pages",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "validate": "node scripts/validate-content.mjs",
+    "memory:new": "node scripts/new-memory.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "test:responsive": "node tests/e2e-responsive.mjs",
+    "images:optimize": "node scripts/optimize-images.mjs"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.4"
+  }
+}

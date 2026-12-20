@@ -1,0 +1,146 @@
+[
+  {
+    "id": "20261220-001",
+    "date": "2026-12-20",
+    "title": "一起度过的一个夜晚",
+    "description": "今天又一起去了一个新的世界，拍了很多照片。\n灯光慢慢暗下来的时候，你站在我旁边，我们谁也没有急着说话。\n希望以后还能留下更多这样的回忆。",
+    "location": "VRChat · 星海小屋",
+    "category": ["VRChat", "日常生活"],
+    "images": [
+      {
+        "src": "images/optimized/memories/2026-12-20/01.webp",
+        "thumb": "images/optimized/memories/2026-12-20/01.thumb.webp",
+        "alt": "星海小屋的夜晚，窗外是缓慢流动的光",
+        "caption": "当天的第一张照片"
+      },
+      {
+        "src": "images/optimized/memories/2026-12-20/02.webp",
+        "thumb": "images/optimized/memories/2026-12-20/02.thumb.webp",
+        "alt": "竖构图的人物合影，暖色灯光",
+        "caption": "你说这张要留在第一页"
+      },
+      {
+        "src": "images/optimized/memories/2026-12-20/03.webp",
+        "thumb": "images/optimized/memories/2026-12-20/03.thumb.webp",
+        "alt": "远处的光点与安静的街道",
+        "caption": ""
+      }
+    ]
+  },
+  {
+    "id": "20261205-001",
+    "date": "2026-12-05",
+    "title": "初雪与热可可",
+    "description": "今年的第一场雪来得比想象中早。\n我们躲在街角的咖啡店里，看窗外的雪一点点把路染白。",
+    "location": "街角咖啡店",
+    "category": ["日常生活"],
+    "images": [
+      {
+        "src": "images/optimized/memories/2026-12-05/01.webp",
+        "thumb": "images/optimized/memories/2026-12-05/01.thumb.webp",
+        "alt": "窗外飘雪的咖啡店",
+        "caption": "靠窗的位置"
+      },
+      {
+        "src": "images/optimized/memories/2026-12-05/02.webp",
+        "thumb": "images/optimized/memories/2026-12-05/02.thumb.webp",
+        "alt": "一杯冒着热气的可可",
+        "caption": "你说热可可要加很多棉花糖"
+      }
+    ]
+  },
+  {
+    "id": "20261111-001",
+    "date": "2026-11-11",
+    "title": "去海边的周末",
+    "description": "海风很大，照片里我们的头发都被吹乱了。\n在栈桥尽头等到日落，觉得两天一夜其实很短。",
+    "location": "青岛 · 栈桥",
+    "category": ["旅行"],
+    "images": [
+      {
+        "src": "images/optimized/memories/2026-11-11/01.webp",
+        "thumb": "images/optimized/memories/2026-11-11/01.thumb.webp",
+        "alt": "海面上的落日",
+        "caption": "栈桥尽头的日落"
+      },
+      {
+        "src": "images/optimized/memories/2026-11-11/02.webp",
+        "thumb": "images/optimized/memories/2026-11-11/02.thumb.webp",
+        "alt": "海边的竖构图照片",
+        "caption": ""
+      },
+      {
+        "src": "images/optimized/memories/2026-11-11/03.webp",
+        "thumb": "images/optimized/memories/2026-11-11/03.thumb.webp",
+        "alt": "沙滩上的脚印",
+        "caption": "风把脚印吹散得很快"
+      },
+      {
+        "src": "images/optimized/memories/2026-11-11/04.webp",
+        "thumb": "images/optimized/memories/2026-11-11/04.thumb.webp",
+        "alt": "傍晚的海岸线",
+        "caption": "回程前最后一张"
+      }
+    ]
+  },
+  {
+    "id": "20261007-001",
+    "date": "2026-10-07",
+    "title": "认识一周年",
+    "description": "一年前的今天第一次打招呼，紧张得连话都说不利索。\n现在回头看，很庆幸那天没有犹豫。",
+    "location": "家里",
+    "category": ["特别纪念日"],
+    "images": [
+      {
+        "src": "images/optimized/memories/2026-10-07/01.webp",
+        "thumb": "images/optimized/memories/2026-10-07/01.thumb.webp",
+        "alt": "桌上的蛋糕和蜡烛",
+        "caption": "一周年"
+      },
+      {
+        "src": "images/optimized/memories/2026-10-07/02.webp",
+        "thumb": "images/optimized/memories/2026-10-07/02.thumb.webp",
+        "alt": "暖色灯光下的纪念日布置",
+        "caption": ""
+      }
+    ]
+  },
+  {
+    "id": "20260915-001",
+    "date": "2026-09-15",
+    "title": "一起看日落",
+    "description": "下班后临时决定去看日落，赶到的时侯太阳刚好落在楼群之间。",
+    "location": "天台",
+    "category": ["日常生活"],
+    "images": [
+      {
+        "src": "images/optimized/memories/2026-09-15/01.webp",
+        "thumb": "images/optimized/memories/2026-09-15/01.thumb.webp",
+        "alt": "城市楼群之间的落日",
+        "caption": "没有滤镜也好看"
+      }
+    ]
+  },
+  {
+    "id": "20260704-001",
+    "date": "2026-07-04",
+    "title": "夏天的烟火",
+    "description": "人群里很吵，烟火升起来的时候却突然安静了。\n你举起手机，最后只拍到一片模糊的光。",
+    "location": "江边",
+    "category": ["旅行", "其他"],
+    "images": [
+      {
+        "src": "images/optimized/memories/2026-07-04/01.webp",
+        "thumb": "images/optimized/memories/2026-07-04/01.thumb.webp",
+        "alt": "江边夜空的烟火",
+        "caption": "夏天的烟火"
+      },
+      {
+        "src": "images/optimized/memories/2026-07-04/02.webp",
+        "thumb": "images/optimized/memories/2026-07-04/02.thumb.webp",
+        "alt": "夜里的江面和灯光",
+        "caption": ""
+      }
+    ]
+  }
+]

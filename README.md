@@ -1,89 +1,270 @@
-# 手机端电子日记网站
+# 拾光 · 两个人的私人纪念相册
 
-这是一个可以直接部署到 GitHub Pages 的纯 HTML/CSS/JavaScript 日记网站。
+一个纯静态的双人纪念相册网站，用来长期保存和展示生活、旅行、VRChat 等共同经历的照片与文字。构建后可以免费托管在 GitHub Pages 上，把页面地址写入 NFC 卡片，手机轻触即可打开。
 
-## 文件结构
+- 没有后端、数据库、Docker、VPS 或内网穿透
+- 不依赖付费 API、第三方云服务、统计或追踪脚本
+- 适配手机（iOS Safari / Android Chrome）与电脑浏览器
+- 新增回忆只需要放图片、改 JSON、推送，不需要改页面代码
+
+> 关于隐私：GitHub Pages 是公开静态托管，**没有真正的登录和访问权限控制**。仓库如果是公开的，任何知道地址的人都能看到页面和图片。请不要放账号密码、Token、私人密钥或敏感个人信息；如果照片比较私密，请先确认仓库的公开性和隐私影响，或改用其他私有托管方式。
+
+## 页面
+
+| 地址 | 内容 |
+| --- | --- |
+| `#/` | 首页：网站名称、两人头像、纪念日、相识天数、背景图、最新回忆、下一个纪念日、进入时间轴的入口 |
+| `#/timeline` | 回忆时间轴：按记录日期从新到旧，按年份分组，支持分类筛选与年份筛选（筛选状态写入 URL，可刷新/分享） |
+| `#/memory/<id>` | 记录详情：完整文字、全部照片、上一张/下一张大图浏览、返回时间轴、相邻记录跳转 |
+
+大图浏览器支持：点击图片打开、上一张/下一张（电脑按钮与键盘 `←` `→`）、手机左右滑动、缩略图跳转、`Esc` 关闭、点击空白处关闭。照片保留原始宽高比，不强制裁切；列表使用缩略图并懒加载。
+
+## 技术栈
+
+- 前端：原生 HTML / CSS / JavaScript（无框架运行时）
+- 构建：Vite 8（`base: './'`，在 `https://<用户名>.github.io/<仓库名>/` 子路径下也能正常工作）
+- 路由：hash 路由（`#/...`），纯静态托管下刷新任意页面都不会 404
+- 内容：`src/data/memories.json` + `src/data/site.js`
+- 图片处理：sharp（压缩为 WebP、生成缩略图）
+- 部署：GitHub Actions → GitHub Pages
+- 测试：Node 内置测试运行器（单元测试）+ playwright-core 驱动本机 Chrome/Edge（端到端测试）
+
+## 本地运行
+
+需要 Node.js 20.19+（推荐 22）。
+
+```bash
+npm install
+npm run dev          # 本地开发 http://127.0.0.1:5173
+npm run build        # 构建到 dist/
+npm run preview      # 本地预览构建结果 http://127.0.0.1:4173
+```
+
+其他命令：
+
+```bash
+npm run validate         # 校验 memories.json / site.js 与图片路径
+npm test                 # 单元测试
+npm run test:e2e         # 端到端测试（需先 build，本机需有 Chrome 或 Edge，可用 CHROME_PATH 指定）
+npm run images:optimize  # 压缩图片并生成缩略图
+npm run memory:new -- 2026-12-21 "标题" "旅行,日常生活"   # 生成新记录 JSON
+```
+
+## 目录结构
 
 ```text
-diary-site/
+.
+├── .github/workflows/deploy.yml   # GitHub Actions 自动部署
 ├── index.html
-├── style.css
-├── script.js
-├── README.md
-└── assets/
-    ├── 001.jpg
-    ├── 002.jpg
-    ├── 003.jpg
-    └── music.mp3   # 可选
+├── package.json
+├── vite.config.js
+├── public/
+│   ├── .nojekyll
+│   ├── favicon.svg
+│   └── images/
+│       ├── cover/                 # 首页背景原图
+│       ├── avatars/               # 头像原图
+│       ├── memories/<YYYY-MM-DD>/ # 回忆原图（按日期分目录）
+│       └── optimized/             # 工具生成的 WebP 大图与缩略图（需要提交到仓库）
+├── scripts/
+│   ├── optimize-images.mjs        # 图片压缩与缩略图生成
+│   ├── new-memory.mjs             # 生成新记录的 JSON
+│   ├── validate-content.mjs       # 内容校验
+│   └── generate-sample-images.mjs # 生成示例占位图（首次开发用，可忽略）
+├── src/
+│   ├── main.js                    # 应用入口
+│   ├── components/                # 页头、回忆卡片、图片画廊、大图浏览器
+│   ├── pages/                     # 首页、时间轴、详情、路由
+│   ├── lib/                       # 日期/排序/路径工具、图标、图片工具函数
+│   ├── styles/main.css            # 全部样式
+│   └── data/
+│       ├── site.js                # 网站名称、头像、纪念日、文案
+│       └── memories.json          # 所有回忆记录
+├── tests/
+│   ├── unit/                      # 单元测试
+│   └── e2e.mjs                    # 浏览器端到端测试
+└── README.md
 ```
 
-## 最简单的使用方法
+## 添加一条新回忆
 
-1. 把整个文件夹上传到 GitHub 仓库。
-2. GitHub 仓库进入 Settings → Pages。
-3. Build and deployment 选择：
-   - Source: Deploy from a branch
-   - Branch: main
-   - Folder: / (root)
-4. 保存后等待部署。
-5. 打开 `https://你的用户名.github.io/仓库名/`
+不需要改任何页面组件代码，按下面 5 步操作：
 
-如果仓库叫 `你的用户名.github.io`，网址就是：
-`https://你的用户名.github.io/`
+1. **创建日期目录并放入照片**
 
-## 修改日记
+   ```text
+   public/images/memories/2026-12-21/01.jpg
+   public/images/memories/2026-12-21/02.png
+   public/images/memories/2026-12-21/03.webp
+   ```
 
-打开 `script.js`，找到：
+   支持 `.jpg` `.jpeg` `.png` `.webp`，文件名建议用两位数字开头（`01`、`02`…）方便排序。
 
-```js
-const diaryData = [
-  ...
-];
+2. **压缩并生成缩略图**
+
+   ```bash
+   npm run images:optimize
+   ```
+
+   它会在 `public/images/optimized/memories/2026-12-21/` 下生成 `01.webp`（大图，最长边 2000px）和 `01.thumb.webp`（缩略图，最长边 640px）。**只压缩、不裁剪**，保留原始比例。处理结果需要一起提交到仓库。
+
+3. **在 `src/data/memories.json` 里添加一条记录**
+
+   可以手动编辑，也可以用脚本生成模板：
+
+   ```bash
+   npm run memory:new -- 2026-12-21 "一起看海" "旅行,日常生活" --append
+   ```
+
+   然后打开文件补充文字。一条记录可以包含任意多张照片：
+
+   ```json
+   {
+     "id": "20261221-001",
+     "date": "2026-12-21",
+     "title": "一起看海",
+     "description": "第一段文字。\n换行可以用 \\n。",
+     "location": "海边（可选）",
+     "category": ["旅行", "日常生活"],
+     "images": [
+       {
+         "src": "images/optimized/memories/2026-12-21/01.webp",
+         "thumb": "images/optimized/memories/2026-12-21/01.thumb.webp",
+         "alt": "图片的替代文字，便于无障碍阅读",
+         "caption": "显示在图片下方的说明，可留空"
+       },
+       {
+         "src": "images/optimized/memories/2026-12-21/02.webp",
+         "thumb": "images/optimized/memories/2026-12-21/02.thumb.webp",
+         "alt": "",
+         "caption": ""
+       }
+     ]
+   }
+   ```
+
+   字段说明：
+
+   | 字段 | 必填 | 说明 |
+   | --- | --- | --- |
+   | `id` | 是 | 唯一 ID，建议 `YYYYMMDD-序号`；用于详情页地址 `#/memory/<id>` |
+   | `date` | 是 | 记录日期 `YYYY-MM-DD`；时间轴自动按它从新到旧排序 |
+   | `title` | 是 | 标题 |
+   | `description` | 是 | 正文，支持换行（JSON 里写 `\n`） |
+   | `location` | 否 | 地点 |
+   | `category` | 否 | 分类数组，例如 `["日常生活"]`、`["旅行"]`、`["VRChat"]`、`["特别纪念日"]`；也可以写自定义分类，筛选按钮会自动出现 |
+   | `images[].src` | 是 | 大图路径，相对 `public/`，以 `images/` 开头 |
+   | `images[].thumb` | 否 | 缩略图路径；不填时列表直接用大图 |
+   | `images[].alt` | 否 | 图片替代文字 |
+   | `images[].caption` | 否 | 图片说明，可留空 |
+
+   `id` 不要重复；同一天可以有多条记录。
+
+4. **本地检查**
+
+   ```bash
+   npm run validate   # 检查 JSON 格式、id 是否重复、图片是否存在、是否误用 Base64
+   npm test
+   npm run build
+   ```
+
+5. **提交并推送到 GitHub**
+
+   ```bash
+   git add .
+   git commit -m "添加 2026-12-21 的回忆"
+   git push
+   ```
+
+   GitHub Actions 会自动运行校验、测试、构建并部署。推送后等 Actions 变绿，刷新页面即可看到新记录。
+
+## 修改记录
+
+- 文字、标题、地点、分类：直接编辑 `src/data/memories.json` 中对应字段。
+- 增删照片：在 `public/images/memories/<日期>/` 里加/删原图，运行 `npm run images:optimize`，再同步修改该记录的 `images` 数组。
+- 换照片顺序：调整 `images` 数组顺序即可。
+- 改完运行 `npm run validate` 并提交推送。
+
+## 删除记录
+
+1. 从 `src/data/memories.json` 中删掉整条记录（注意保持 JSON 合法，别留下多余逗号）。
+2. 可选：删除 `public/images/memories/<日期>/` 下的原图和 `public/images/optimized/memories/<日期>/` 下的生成图（如果该日期没有其他记录了）。
+3. 运行 `npm run validate`，提交并推送。
+
+## 修改网站名称、头像、纪念日与文案
+
+所有站点级信息都在 `src/data/site.js`：
+
+| 字段 | 说明 |
+| --- | --- |
+| `title` | 网站名称（首页大标题） |
+| `subtitle` | 副标题 |
+| `eyebrow` | 首页顶部小字 |
+| `introEyebrow` / `introTitle` / `introText` | 首页介绍区文案 |
+| `anniversary` | 相识纪念日 `YYYY-MM-DD`，首页据此计算“相识至今”的天数和下一个纪念日 |
+| `anniversaryNote` | 纪念日下方的小字 |
+| `cover` | 首页背景图（相对 `public/`，建议用 `images/optimized/cover/...webp`） |
+| `heroNote` | 首页的一句话 |
+| `people` | 两个人的 `name` 和 `avatar` |
+| `footerNote` | 页脚文案 |
+
+更换头像或封面：把原图放到 `public/images/avatars/` 或 `public/images/cover/`，运行 `npm run images:optimize`，再修改 `site.js` 里的路径。
+
+关于天数：`anniversary` 当天记为“第 1 天”，每过一天加 1；用 UTC 日期计算，不受时区和夏令时影响。
+
+## 图片处理说明
+
+`npm run images:optimize` 的规则：
+
+- 输入：`public/images/memories/<YYYY-MM-DD>/`、`public/images/avatars/`、`public/images/cover/`
+- 输出：`public/images/optimized/` 下对应的 `.webp`（大图）和 `.thumb.webp`（缩略图）
+- 大图最长边 2000px，缩略图最长边 640px，头像 320px，封面 2200px
+- 只缩小、不放大、不裁剪，保留原始比例
+- 已是最新的文件会跳过；不会删除原图
+- 原图建议控制在 5MB 以内，避免仓库过大
+
+页面里图片路径一律用相对 `public/` 的 `images/...`，由代码按当前页面地址拼接，因此在 `https://<用户名>.github.io/` 和 `https://<用户名>.github.io/<仓库名>/` 下都能正常显示。**不要把照片转成 Base64 写进 JSON。**
+
+## 部署到 GitHub Pages
+
+仓库已经包含 `.github/workflows/deploy.yml`。首次部署前需要你在 GitHub 网页上操作一次：
+
+1. 把项目推送到 GitHub 仓库（当前仓库为 `Rakuhane/Rakuhane.github.io`，用户主页仓库）。
+2. 打开仓库 **Settings → Pages**。
+3. **Build and deployment → Source** 选择 **GitHub Actions**。
+4. 推送一次到 `main`（或在 **Actions** 页手动运行 “Deploy to GitHub Pages”）。
+5. 等待 Actions 变绿，访问地址：
+   - 用户主页仓库：`https://<用户名>.github.io/`
+   - 普通仓库：`https://<用户名>.github.io/<仓库名>/`
+
+本项目部署后的地址为：`https://rakuhane.github.io/`
+
+说明：
+
+- 工作流会在部署前运行 `npm run validate`、`npm test`、`npm run build`，任何一步失败都不会发布。
+- 构建产物在 `dist/`，由 Actions 上传并发布，不需要把 `dist/` 提交到仓库。
+- 页面使用 hash 路由，刷新 `#/timeline`、`#/memory/<id>` 等地址都会正常显示，不会 404。
+- GitHub Pages 自动提供 HTTPS；如果暂时没有生效，稍等几分钟或重新运行一次工作流。
+- 写入 NFC 卡片的地址就是上面的 Pages 地址，例如 `https://rakuhane.github.io/`。
+
+## 测试
+
+```bash
+npm run validate   # 内容与图片路径校验
+npm test           # 单元测试
+npm run build
+npm run test:e2e        # 端到端测试（本机 Chrome/Edge）
+npm run test:responsive # 响应式与补充测试（本机 Chrome/Edge）
 ```
 
-每一篇格式：
+- 单元测试覆盖：日期解析与校验、相识天数（含跨月/跨年/闰年/夏令时边界）、下一个纪念日、日期格式化、排序、分类/年份筛选、按年分组、分类收集、资源路径拼接、缩略图回退、文本转义、页面渲染、hash 路由、筛选 query 往返、多图渲染、XSS 转义、图片工具函数。
+- 端到端测试用本机 Chrome/Edge 打开构建后的 `dist/`，模拟部署在 `/two-memories/` 子路径下，覆盖：首页显示与图片加载、纪念天数、手机端无横向溢出、时间轴排序与多图、懒加载、分类/年份筛选与清除、详情页与刷新、大图打开/切换/触摸滑动/缩略图/关闭、404 页、子路径资源路径、主题切换与持久化、桌面布局与按钮/键盘切换、控制台无错误。
+- 响应式与补充测试覆盖：320/360/430/768/1366 宽度下无横向溢出、详情页相邻记录跳转、深色主题、筛选状态刷新保留、浏览器后退关闭大图、无外部请求/无第三方脚本。
+- 测试报告见 [TEST_REPORT.md](TEST_REPORT.md)。
 
-```js
-{
-  date: "2026 / 11 / 10",
-  title: "今天发生的事情",
-  image: "assets/004.jpg",
-  text: "这里写正文。\n换行直接用 \\n。",
-  note: "这里是小字备注"
-}
-```
+## 已知限制
 
-然后把图片放到 `assets/004.jpg`。
-
-## 图片建议
-
-手机网站建议使用 JPG/WebP。
-
-如果照片原图很大，建议先压缩。比如 8K 原图没有必要全部直接放进网页，否则加载会很慢。
-
-推荐单张：
-- 普通照片：约 1–3 MB
-- 特别大的原图：先压缩到 2000–3000 px 长边
-- 网站封面/背景：根据实际显示尺寸单独压缩
-
-## 音乐
-
-把 MP3 命名为：
-
-`assets/music.mp3`
-
-然后点击右上角 ♫ 即可播放。
-
-浏览器通常禁止网页自动播放声音，所以这里设计成用户主动点击播放。
-
-## 想增加更多彩蛋
-
-可以继续在 `script.js` 里增加：
-- 点击某张图片出现隐藏文字
-- 输入密码后显示隐藏页面
-- 某一天点击特定位置出现小动画
-- 最后一页播放特殊动画
-- 纪念日倒计时
-- “第 X 天认识你”计数器
-- 随机飘落的小爱心
-- 夜间模式
+- 纯静态站点无法实现真正的私有访问控制；`robots` 的 `noindex` 只是建议，不等于权限。
+- 没有网页端登录和上传功能，内容更新通过 Git 提交完成。
+- 端到端测试需要本机安装 Chrome 或 Edge；CI 里只运行单元测试和构建。
+- 示例照片是脚本生成的抽象占位图，正式使用时请替换成你们自己的照片。
