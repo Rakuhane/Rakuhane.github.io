@@ -115,12 +115,12 @@
 - 详情页大图打开时浏览器后退会关闭大图
 - 无第三方脚本/统计：页面运行时除本机地址外无外部请求（本机安全软件注入的请求会被忽略并计数提示）；同时静态扫描构建产物，没有引用外部脚本/样式/图片（仅保留 SVG 命名空间、GitHub Pages 地址和回忆册按钮指向的 docs.qq.com 页面链接）
 
-## 6. 线上部署验证（历史记录，待重新部署后确认）
+## 6. 线上部署验证
 
 - 仓库：`https://github.com/Rakuhane/Rakuhane.github.io`（公开仓库，`main` 分支）
 - GitHub Pages 设置：已通过 GitHub API 将 Source 从 “Deploy from a branch” 切换为 **GitHub Actions**（`build_type: workflow`），`https_enforced: true`
 - 线上地址：`https://rakuhane.github.io/`
-- 本次内容与文案改动需要重新提交、推送后由 Actions 自动部署，部署完成后再访问线上地址确认。
+- 当前部署：`main` @ `ac815c3`，GitHub Actions 运行 `50836094465` 成功；线上入口脚本为 `assets/index-CRYLb6OE.js`，已包含“打开回忆册”入口和 `docs.qq.com/slide/DSHVBSWtmdnhmVE9Z` 链接。
 
 ## 7. 测试中发现并修复的问题
 
