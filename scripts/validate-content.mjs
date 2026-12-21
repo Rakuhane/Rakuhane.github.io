@@ -113,7 +113,14 @@ try {
   fail(`无法读取 site.json：${error.message}`);
 }
 if (site && typeof site === 'object') {
-  if (/https?:\/\//.test(JSON.stringify(site))) {
+  if (site.albumUrl !== undefined && site.albumUrl !== '') {
+    if (typeof site.albumUrl !== 'string' || !/^https?:\/\//i.test(site.albumUrl.trim())) {
+      fail('site.json 的 albumUrl 必须是 http:// 或 https:// 开头的链接');
+    }
+  }
+  const siteWithoutAlbumUrl = { ...site };
+  delete siteWithoutAlbumUrl.albumUrl;
+  if (/https?:\/\//.test(JSON.stringify(siteWithoutAlbumUrl))) {
     warnings.push('site.json 中出现了外部链接，请确认没有引入第三方脚本或追踪服务');
   }
   if (site.cover) checkImagePath(site.cover, 'site.json 的 cover 背景图');

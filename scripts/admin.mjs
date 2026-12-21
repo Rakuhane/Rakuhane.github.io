@@ -365,6 +365,14 @@ async function saveSite(req, res) {
   for (const key of textKeys) {
     if (typeof body[key] === 'string') site[key] = body[key].trim();
   }
+  if (typeof body.albumUrl === 'string') {
+    const albumUrl = body.albumUrl.trim();
+    if (albumUrl && !/^https?:\/\//i.test(albumUrl)) {
+      sendJson(res, 400, { error: '回忆册链接需要以 http:// 或 https:// 开头（留空则使用站内时间轴）' });
+      return;
+    }
+    site.albumUrl = albumUrl;
+  }
   writeJson(siteFile, site);
   sendJson(res, 200, { site });
 }

@@ -367,6 +367,7 @@
               <label class="field">封面图路径<input id="s-cover" value="${escapeHtml(s.cover ?? '')}" /></label>
             </div>
             <label class="field">封面旁的小字<input id="s-heroNote" value="${escapeHtml(s.heroNote ?? '')}" /></label>
+            <label class="field">回忆册链接（腾讯文档等；留空则使用站内时间轴）<input id="s-albumUrl" value="${escapeHtml(s.albumUrl ?? '')}" placeholder="https://docs.qq.com/..." /></label>
             <label class="field">页脚文字<input id="s-footerNote" value="${escapeHtml(s.footerNote ?? '')}" /></label>
             <div class="toolbar" style="margin-top:14px">
               <button class="btn primary" id="btn-save-site">保存站点设置</button>
@@ -382,6 +383,7 @@
           eyebrow: $('#s-eyebrow').value,
           cover: $('#s-cover').value,
           heroNote: $('#s-heroNote').value,
+          albumUrl: $('#s-albumUrl').value,
           footerNote: $('#s-footerNote').value,
         };
         try {

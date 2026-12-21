@@ -212,7 +212,9 @@ async function main() {
         const content = fs.readFileSync(file, 'utf8');
         for (const match of content.matchAll(/https?:\/\/[^\s"'<>)]+/g)) {
           const host = new URL(match[0]).hostname;
-          if (!host.endsWith('www.w3.org') && !host.endsWith('github.io')) remoteRefs.push(`${path.relative(distDir, file)} -> ${match[0]}`);
+          // docs.qq.com 是“回忆册”按钮指向的外部页面链接，不会被页面加载时自动请求
+          const allowed = host.endsWith('www.w3.org') || host.endsWith('github.io') || host === 'docs.qq.com';
+          if (!allowed) remoteRefs.push(`${path.relative(distDir, file)} -> ${match[0]}`);
         }
       }
       assert.deepEqual(remoteRefs, [], `构建产物引用了外部资源：${remoteRefs.join('; ')}`);

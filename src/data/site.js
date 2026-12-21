@@ -5,4 +5,15 @@ import data from './site.json' with { type: 'json' };
 
 export const site = data;
 
+/**
+ * 首页主入口与导航里“回忆册”的链接。
+ * 配置了 http(s) 的 albumUrl 时打开外部回忆册（新窗口），否则回退到站内时间轴。
+ */
+export function albumLink() {
+  const url = String(site.albumUrl ?? '').trim();
+  return /^https?:\/\//i.test(url)
+    ? { href: url, external: true }
+    : { href: '#/timeline', external: false };
+}
+
 export default site;

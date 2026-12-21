@@ -152,11 +152,16 @@ async function main() {
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
 
     // ---------- 首页 ----------
-    await check('首页正常显示（标题、背景图、时间轴入口）', async () => {
+    await check('首页正常显示（标题、背景图、回忆册入口）', async () => {
+      const albumUrl = 'https://docs.qq.com/slide/DSHVBSWtmdnhmVE9Z?scene=7d268ded74b84babf6ed7a42QcCix1';
       assert.equal(await page.locator('.hero__title').textContent(), 'VRC 拾光');
       assert.equal(await page.locator('.person__avatar').count(), 0);
       assert.equal(await page.locator('.hero__bg').count(), 1);
-      assert.equal(await page.locator('.hero__cta').getAttribute('href'), '#/timeline');
+      assert.equal(await page.locator('.hero__cta').getAttribute('href'), albumUrl);
+      assert.equal(await page.locator('.hero__cta').getAttribute('target'), '_blank');
+      assert.match(await page.locator('.hero__cta').getAttribute('rel'), /noopener/);
+      assert.equal(await page.locator('.nav__link').nth(1).getAttribute('href'), albumUrl);
+      assert.equal((await page.locator('.nav__link').nth(1).textContent()).includes('回忆册'), true);
       await waitForImages(page);
       const broken = await page.evaluate(() =>
         [...document.querySelectorAll('main img')].filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.src),
@@ -176,7 +181,7 @@ async function main() {
     });
 
     // ---------- 时间轴 ----------
-    await page.locator('.hero__cta').click();
+    await page.goto(`${baseUrl}#/timeline`, { waitUntil: 'networkidle' });
     await page.waitForSelector('.timeline-page');
 
     await check('进入时间轴，记录按日期从新到旧', async () => {

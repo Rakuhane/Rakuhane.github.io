@@ -1,6 +1,7 @@
 // 顶部导航与页脚：所有页面共用的外壳。
-import { site } from '../data/site.js';
+import { site, albumLink } from '../data/site.js';
 import { icon } from '../lib/icons.js';
+import { escapeHtml } from '../lib/utils.js';
 
 const THEME_KEY = 'vrc-archive:theme';
 
@@ -45,6 +46,9 @@ function updateThemeToggle() {
 }
 
 export function renderHeader(active) {
+  const album = albumLink();
+  const albumAttrs = album.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+  const albumCurrent = !album.external && active === 'timeline' ? 'aria-current="page"' : '';
   return `<header class="site-header" id="site-header">
     <div class="site-header__inner">
       <a class="brand" href="#/" aria-label="${site.title} 首页">
@@ -54,7 +58,7 @@ export function renderHeader(active) {
       </a>
       <nav class="nav" aria-label="主导航">
         <a class="nav__link" href="#/" ${active === 'home' ? 'aria-current="page"' : ''}>首页</a>
-        <a class="nav__link" href="#/timeline" ${active === 'timeline' ? 'aria-current="page"' : ''}>记录时间轴</a>
+        <a class="nav__link" href="${escapeHtml(album.href)}"${albumAttrs} ${albumCurrent}>回忆册${album.external ? '<span class="sr-only">（在新窗口打开）</span>' : ''}</a>
         <button class="theme-toggle" type="button" aria-label="切换主题"></button>
       </nav>
     </div>

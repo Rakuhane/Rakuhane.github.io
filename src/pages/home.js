@@ -1,5 +1,5 @@
 // 首页：封面、最新记录。
-import { site } from '../data/site.js';
+import { site, albumLink } from '../data/site.js';
 import {
   escapeHtml,
   formatDate,
@@ -12,6 +12,8 @@ import { icon } from '../lib/icons.js';
 export function renderHome(memories) {
   const sorted = sortMemories(memories);
   const latest = sorted.slice(0, 2);
+  const album = albumLink();
+  const albumAttrs = album.external ? ' target="_blank" rel="noopener noreferrer"' : '';
 
   return `<main id="main">
     <div class="home">
@@ -23,8 +25,8 @@ export function renderHome(memories) {
           <h1 class="hero__title reveal" id="hero-title" style="--reveal-delay: 120">${escapeHtml(site.title)}</h1>
           <p class="hero__subtitle reveal" style="--reveal-delay: 240">${escapeHtml(site.subtitle)}</p>
           <p class="hero__note reveal" style="--reveal-delay: 360">${escapeHtml(site.heroNote)}</p>
-          <a class="hero__cta reveal" href="#/timeline" style="--reveal-delay: 480">
-            进入记录时间轴 ${icon('arrowRight')}
+          <a class="hero__cta reveal" href="${escapeHtml(album.href)}"${albumAttrs} style="--reveal-delay: 480">
+            打开回忆册${album.external ? '<span class="sr-only">（在新窗口打开）</span>' : ''} ${icon('arrowRight')}
           </a>
         </div>
         <span class="hero__scroll" aria-hidden="true"></span>

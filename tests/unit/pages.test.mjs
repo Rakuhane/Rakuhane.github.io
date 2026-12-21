@@ -21,7 +21,9 @@ test('parseHash 解析各种地址', () => {
 test('resolveRoute 首页', () => {
   const route = resolveRoute('#/');
   assert.equal(route.name, 'home');
-  assert.match(route.html, /进入记录时间轴/);
+  assert.match(route.html, /打开回忆册/);
+  assert.match(route.html, /https:\/\/docs\.qq\.com\/slide\/DSHVBSWtmdnhmVE9Z/);
+  assert.match(route.html, /target="_blank"/);
   assert.match(route.html, /VRC 拾光/);
 });
 
@@ -116,6 +118,7 @@ test('首页渲染完整', () => {
   assert.doesNotMatch(html, /记录起点/);
   assert.doesNotMatch(html, /reminder/);
   assert.match(html, /#\/timeline/);
+  assert.match(html, /https:\/\/docs\.qq\.com\/slide\/DSHVBSWtmdnhmVE9Z/);
   assert.match(html, /#\/memory\//);
 });
 
