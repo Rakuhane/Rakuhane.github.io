@@ -120,7 +120,7 @@
 - 仓库：`https://github.com/Rakuhane/Rakuhane.github.io`（公开仓库，`main` 分支）
 - GitHub Pages 设置：已通过 GitHub API 将 Source 从 “Deploy from a branch” 切换为 **GitHub Actions**（`build_type: workflow`），`https_enforced: true`
 - 线上地址：`https://rakuhane.github.io/`
-- 当前部署：`main` @ `ac815c3`，GitHub Actions 运行 `50836094465` 成功；线上入口脚本为 `assets/index-CRYLb6OE.js`，已包含“打开回忆册”入口和 `docs.qq.com/slide/DSHVBSWtmdnhmVE9Z` 链接。
+- 当前部署：`main` @ `44f9efb`，GitHub Actions 运行 `50838108268` 成功；线上入口脚本为 `assets/index-CQ3vhhDU.js`，首页已使用新的封面背景和单张装饰照片 `images/optimized/home/decor.webp`，不再包含“新的记录”区域。
 
 ## 7. 测试中发现并修复的问题
 
