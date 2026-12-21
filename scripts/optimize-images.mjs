@@ -3,12 +3,10 @@
 //   npm run images:optimize
 // 输入：
 //   public/images/memories/<YYYY-MM-DD>/*.{jpg,jpeg,png,webp}
-//   public/images/avatars/*.{jpg,jpeg,png,webp}
 //   public/images/cover/*.{jpg,jpeg,png,webp}
 // 输出：
 //   public/images/optimized/memories/<YYYY-MM-DD>/<name>.webp      大图（最长边 2000px）
 //   public/images/optimized/memories/<YYYY-MM-DD>/<name>.thumb.webp 缩略图（最长边 640px）
-//   public/images/optimized/avatars/<name>.webp                     头像（最长边 320px）
 //   public/images/optimized/cover/<name>.webp                       封面（最长边 2200px）
 // 说明：
 //   - 只压缩、不裁剪，保留原始宽高比；
@@ -27,7 +25,6 @@ const imageRoot = path.join(publicDir, 'images');
 
 const LARGE_MAX = 2000;
 const THUMB_MAX = 640;
-const AVATAR_MAX = 320;
 const COVER_MAX = 2200;
 
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
@@ -78,7 +75,7 @@ async function main() {
   let processed = 0;
   let skipped = 0;
 
-  // 1. 回忆照片：大图 + 缩略图
+  // 1. 记录照片：大图 + 缩略图
   const memoriesDir = path.join(imageRoot, 'memories');
   if (fs.existsSync(memoriesDir)) {
     for (const dateDir of fs.readdirSync(memoriesDir, { withFileTypes: true })) {
@@ -98,18 +95,7 @@ async function main() {
     }
   }
 
-  // 2. 头像
-  const avatarsDir = path.join(imageRoot, 'avatars');
-  const avatarOut = path.join(imageRoot, 'optimized', 'avatars');
-  for (const name of listImages(avatarsDir)) {
-    const src = path.join(avatarsDir, name);
-    const target = path.join(avatarOut, `${stemOf(name)}.webp`);
-    const r = await encode(src, target, AVATAR_MAX, WEBP_OPTIONS);
-    r.skipped ? skipped++ : processed++;
-    if (!r.skipped) console.log(`已处理 avatars/${name}`);
-  }
-
-  // 3. 封面
+  // 2. 封面
   const coverDir = path.join(imageRoot, 'cover');
   const coverOut = path.join(imageRoot, 'optimized', 'cover');
   for (const name of listImages(coverDir)) {

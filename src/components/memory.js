@@ -1,10 +1,10 @@
-// 时间轴里的一条回忆记录（含多图自适应排版）。
+// 时间轴里的一条记录（含多图自适应排版）。
 import { escapeHtml, formatDate, parseISODate } from '../lib/utils.js';
 import { renderFigure, registerGallery } from './gallery.js';
 import { icon } from '../lib/icons.js';
 
 /**
- * 渲染一条回忆。
+ * 渲染一条记录。
  * @param {object} memory
  * @param {object} [options]
  * @param {'timeline'|'detail'} [options.variant]

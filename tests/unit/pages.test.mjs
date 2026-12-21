@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { parseHash, resolveRoute, timelineHref } from '../../src/pages/router.js';
 import { filtersToQuery, queryToFilters, filterMemories as filterPage } from '../../src/pages/timeline.js';
 import { memories } from '../../src/data/memories.js';
-import { site } from '../../src/data/site.js';
 import { renderMemory } from '../../src/components/memory.js';
 import { renderHome } from '../../src/pages/home.js';
 import { renderTimeline } from '../../src/pages/timeline.js';
@@ -12,8 +11,8 @@ test('parseHash 解析各种地址', () => {
   assert.deepEqual(parseHash('').segments, []);
   assert.deepEqual(parseHash('#/').segments, []);
   assert.deepEqual(parseHash('#/timeline').segments, ['timeline']);
-  assert.deepEqual(parseHash('#/timeline?category=旅行&year=2026').segments, ['timeline']);
-  assert.equal(parseHash('#/timeline?category=旅行&year=2026').query, 'category=旅行&year=2026');
+  assert.deepEqual(parseHash('#/timeline?category=世界探索&year=2026').segments, ['timeline']);
+  assert.equal(parseHash('#/timeline?category=世界探索&year=2026').query, 'category=世界探索&year=2026');
   assert.deepEqual(parseHash('#/memory/20261220-001').segments, ['memory', '20261220-001']);
   assert.deepEqual(parseHash('#/memory/%E4%B8%AD%E6%96%87').segments, ['memory', '中文']);
   assert.deepEqual(parseHash('#/memory/%E0%A4%A').segments, ['memory', '%E0%A4%A']);
@@ -22,24 +21,24 @@ test('parseHash 解析各种地址', () => {
 test('resolveRoute 首页', () => {
   const route = resolveRoute('#/');
   assert.equal(route.name, 'home');
-  assert.match(route.html, /进入回忆时间轴/);
-  assert.match(route.html, /拾光/);
+  assert.match(route.html, /进入记录时间轴/);
+  assert.match(route.html, /VRC 拾光/);
 });
 
 test('resolveRoute 时间轴与筛选', () => {
-  const route = resolveRoute('#/timeline?category=VRChat&year=2026');
+  const route = resolveRoute('#/timeline?category=世界探索&year=2026');
   assert.equal(route.name, 'timeline');
-  assert.deepEqual(route.filters, { category: 'VRChat', year: '2026' });
-  assert.match(route.html, /共 1 条/);
-  assert.match(route.html, /一起度过的一个夜晚/);
-  assert.doesNotMatch(route.html, /去海边的周末/);
+  assert.deepEqual(route.filters, { category: '世界探索', year: '2026' });
+  assert.match(route.html, /共 5 条/);
+  assert.match(route.html, /星海小屋的夜晚/);
+  assert.doesNotMatch(route.html, /认识一年啦/);
 });
 
 test('resolveRoute 详情页与 404', () => {
   const detail = resolveRoute('#/memory/20261220-001');
   assert.equal(detail.name, 'detail');
-  assert.equal(detail.title, '一起度过的一个夜晚');
-  assert.match(detail.html, /当天的第一张照片/);
+  assert.equal(detail.title, '星海小屋的夜晚');
+  assert.match(detail.html, /屋顶上的灯/);
 
   const missing = resolveRoute('#/memory/not-exist');
   assert.equal(missing.name, 'notfound');
@@ -50,20 +49,20 @@ test('resolveRoute 详情页与 404', () => {
 });
 
 test('filtersToQuery / queryToFilters 往返', () => {
-  const query = filtersToQuery({ category: '旅行', year: '2026' });
-  assert.equal(query, '?category=%E6%97%85%E8%A1%8C&year=2026');
-  assert.deepEqual(queryToFilters(query.slice(1)), { category: '旅行', year: '2026' });
+  const query = filtersToQuery({ category: '活动演出', year: '2026' });
+  assert.equal(query, '?category=%E6%B4%BB%E5%8A%A8%E6%BC%94%E5%87%BA&year=2026');
+  assert.deepEqual(queryToFilters(query.slice(1)), { category: '活动演出', year: '2026' });
   assert.deepEqual(queryToFilters(''), { category: '全部', year: '全部' });
   assert.equal(filtersToQuery({ category: '全部', year: '全部' }), '');
-  assert.equal(timelineHref({ category: 'VRChat' }), '#/timeline?category=VRChat');
+  assert.equal(timelineHref({ category: '世界探索' }), '#/timeline?category=%E4%B8%96%E7%95%8C%E6%8E%A2%E7%B4%A2');
 });
 
 test('页面筛选：全部、分类、年份、组合', () => {
   assert.equal(filterPage(memories, {}).length, memories.length);
   assert.equal(filterPage(memories, { category: '全部', year: '全部' }).length, memories.length);
-  assert.equal(filterPage(memories, { category: '旅行' }).length, 2);
+  assert.equal(filterPage(memories, { category: '世界探索' }).length, 5);
   assert.equal(filterPage(memories, { year: '2026' }).length, memories.length);
-  assert.equal(filterPage(memories, { category: '旅行', year: '2025' }).length, 0);
+  assert.equal(filterPage(memories, { category: '世界探索', year: '2025' }).length, 0);
 });
 
 test('示例数据本身合法且按预期可渲染', () => {
@@ -80,9 +79,6 @@ test('示例数据本身合法且按预期可渲染', () => {
   }
   // 至少有一条多图记录
   assert.ok(memories.some((m) => m.images.length > 1));
-  // 至少有一个不同宽高比
-  assert.ok(site.people.length === 2);
-  assert.match(site.anniversary, /^\d{4}-\d{2}-\d{2}$/);
 });
 
 test('时间轴按日期从新到旧，且包含日期层次', () => {
@@ -114,9 +110,11 @@ test('多图记录渲染全部图片按钮，单图记录有单图样式', () =>
 test('首页渲染完整', () => {
   const html = renderHome(memories);
   assert.match(html, /hero__bg/);
-  assert.match(html, /person__avatar/);
-  assert.match(html, /相识至今/);
-  assert.match(html, /下一个纪念日/);
+  assert.match(html, /latest__title/);
+  assert.doesNotMatch(html, /person__avatar/);
+  assert.doesNotMatch(html, /记录至今/);
+  assert.doesNotMatch(html, /记录起点/);
+  assert.doesNotMatch(html, /reminder/);
   assert.match(html, /#\/timeline/);
   assert.match(html, /#\/memory\//);
 });

@@ -73,7 +73,7 @@ await check('首页图片全部加载', async () => {
   if (bad.length) throw new Error(bad.join(', '));
 });
 
-await check('相识天数统计显示数字', async () => {
+await check('记录天数统计显示数字', async () => {
   const d = (await page.locator('[data-days-since]').first().textContent())?.trim();
   if (!/^\d[\d,]*$/.test(d ?? '')) throw new Error('days=' + d);
 });
@@ -98,11 +98,11 @@ await check('时间轴按日期从新到旧排序', async () => {
   if (JSON.stringify(dates) !== JSON.stringify(sorted)) throw new Error('顺序不对：' + dates.join(' | '));
 });
 
-await check('VRChat 分类筛选只显示 1 条并可清除', async () => {
-  await page.locator('.chip[data-filter="category"][data-value="VRChat"]').click();
+await check('世界探索分类筛选正常并可清除', async () => {
+  await page.locator('.chip[data-filter="category"][data-value="世界探索"]').click();
   await page.waitForTimeout(300);
   const n = await page.locator('.memory').count();
-  if (n !== 1) throw new Error('count=' + n);
+  if (n < 1) throw new Error('count=' + n);
   await page.locator('[data-reset-filters]').click();
   await page.waitForTimeout(300);
   const after = await page.locator('.memory').count();

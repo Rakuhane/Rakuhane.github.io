@@ -1,4 +1,4 @@
-// 内容校验脚本：检查 memories.json 与 site.js 的格式和资源路径。
+// 内容校验脚本：检查 memories.json 与 site.json 的格式和资源路径。
 // 用法：npm run validate
 // 可作为发布前的自检；GitHub Actions 的 build 步骤也会先运行它。
 
@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const publicDir = path.join(root, 'public');
 const memoriesFile = path.join(root, 'src', 'data', 'memories.json');
-const siteFile = path.join(root, 'src', 'data', 'site.js');
+const siteFile = path.join(root, 'src', 'data', 'site.json');
 
 const errors = [];
 const warnings = [];
@@ -105,29 +105,18 @@ memories.forEach((memory, index) => {
   });
 });
 
-// ---------- 校验 site.js ----------
-const siteSource = fs.readFileSync(siteFile, 'utf8');
-if (/https?:\/\//.test(siteSource)) {
-  warnings.push('site.js 中出现了外部链接，请确认没有引入第三方脚本或追踪服务');
-}
+// ---------- 校验 site.json ----------
+let site = {};
 try {
-  const { site } = await import(`file://${siteFile.replace(/\\/g, '/')}?t=${Date.now()}`);
-  try {
-    parseISODate(site.anniversary);
-  } catch (error) {
-    fail(`site.js 的 anniversary 无效：${error.message}`);
-  }
-  if (!Array.isArray(site.people) || site.people.length !== 2) {
-    fail('site.js 的 people 应为两个人物对象');
-  } else {
-    site.people.forEach((person, i) => {
-      if (!person.name) fail(`site.js 的第 ${i + 1} 个人物缺少 name`);
-      if (person.avatar) checkImagePath(person.avatar, `site.js 的第 ${i + 1} 个人物头像`);
-    });
-  }
-  if (site.cover) checkImagePath(site.cover, 'site.js 的 cover 背景图');
+  site = JSON.parse(fs.readFileSync(siteFile, 'utf8'));
 } catch (error) {
-  fail(`无法加载 site.js：${error.message}`);
+  fail(`无法读取 site.json：${error.message}`);
+}
+if (site && typeof site === 'object') {
+  if (/https?:\/\//.test(JSON.stringify(site))) {
+    warnings.push('site.json 中出现了外部链接，请确认没有引入第三方脚本或追踪服务');
+  }
+  if (site.cover) checkImagePath(site.cover, 'site.json 的 cover 背景图');
 }
 
 // ---------- 输出结果 ----------

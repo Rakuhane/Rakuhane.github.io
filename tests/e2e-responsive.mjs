@@ -12,7 +12,7 @@ import { chromium } from 'playwright-core';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const distDir = path.join(root, 'dist');
-const BASE_PREFIX = '/two-memories';
+const BASE_PREFIX = '/vrc-archive';
 
 const executablePath = [
   process.env.CHROME_PATH,
@@ -117,17 +117,14 @@ async function main() {
       await context.close();
     }
 
-    // 320px 宽时，统计区不应挤成一团
+    // 320px 宽时，首页不再出现统计区
     const small = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
     const smallPage = await small.newPage();
-    await check('320px 宽：统计区可读（单列或三列且不截断）', async () => {
+    await check('320px 宽：首页无统计区且可读', async () => {
       await smallPage.goto(baseUrl, { waitUntil: 'networkidle' });
-      const cols = await smallPage.locator('.stats').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-      assert.ok(cols === 1 || cols === 3, `统计区列数异常：${cols}`);
-      const clipped = await smallPage.locator('.stat__value').evaluateAll((els) =>
-        els.filter((el) => el.scrollWidth > el.clientWidth + 1).length,
-      );
-      assert.equal(clipped, 0, '统计数字被截断');
+      assert.equal(await smallPage.locator('.stats').count(), 0);
+      const overflow = await smallPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.ok(overflow <= 1, `横向溢出 ${overflow}px`);
     });
     await small.close();
 
@@ -162,12 +159,12 @@ async function main() {
     });
 
     await check('筛选状态刷新后保留（URL query）', async () => {
-      await page.goto(`${baseUrl}#/timeline?category=VRChat`, { waitUntil: 'networkidle' });
+      await page.goto(`${baseUrl}#/timeline?category=世界探索`, { waitUntil: 'networkidle' });
       await page.waitForSelector('.memory');
-      assert.equal(await page.locator('.memory').count(), 1);
-      assert.equal(await page.locator('.chip[data-filter="category"][data-value="VRChat"]').getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('.memory').count(), 5);
+      assert.equal(await page.locator('.chip[data-filter="category"][data-value="世界探索"]').getAttribute('aria-pressed'), 'true');
       await page.reload({ waitUntil: 'networkidle' });
-      assert.equal(await page.locator('.memory').count(), 1);
+      assert.equal(await page.locator('.memory').count(), 5);
     });
 
     await check('详情页大图打开时浏览器后退会关闭大图', async () => {

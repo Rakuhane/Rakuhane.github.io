@@ -1,7 +1,6 @@
 // 生成示例占位图片（原创抽象氛围插画），用于开发与测试。
 // 输出：
 //   public/images/memories/<YYYY-MM-DD>/<name>.jpg
-//   public/images/avatars/a.jpg, b.jpg
 //   public/images/cover/cover.jpg
 // 运行：node scripts/generate-sample-images.mjs
 // 注意：这些只是占位图，正式使用时请替换为你们自己的照片。
@@ -291,24 +290,6 @@ function sceneFootprints(w, h, seed) {
   return svgWrap(w, h, defs, body);
 }
 
-function sceneAvatar(w, h, hue, seed) {
-  const [top, bottom, glow] = hue;
-  const defs = `<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.36" r="0.4">
-      <stop offset="0" stop-color="${glow}" stop-opacity="0.9"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/>
-    </radialGradient>${grainFilter('grain')}`;
-  const r = Math.min(w, h) * 0.2;
-  const bw = Math.min(w, h) * 0.34;
-  const body = `<rect width="${w}" height="${h}" fill="url(#bg)"/>
-    <rect width="${w}" height="${h}" fill="url(#glow)"/>
-    <circle cx="${w * 0.5}" cy="${h * 0.3}" r="${r}" fill="#faece2"/>
-    <rect x="${w * 0.5 - bw}" y="${h * 0.55}" width="${bw * 2}" height="${h * 0.5}" rx="${bw * 0.7}" fill="#faece2"/>
-    <rect width="${w}" height="${h}" fill="#000" opacity="0" filter="url(#grain)"/>`;
-  return svgWrap(w, h, defs, body);
-}
-
 function sceneCover(w, h) {
   const defs = `<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#222a4e"/><stop offset="0.55" stop-color="#96627a"/><stop offset="1" stop-color="#f09c82"/>
@@ -373,8 +354,6 @@ async function main() {
       index++;
     }
   }
-  await save(sceneAvatar(600, 600, ['#604e78', '#c48282', '#ffc8aa'], 1), 'avatars/a.jpg');
-  await save(sceneAvatar(600, 600, ['#466076', '#8caabe', '#dcdcff'], 2), 'avatars/b.jpg');
   await save(sceneCover(2200, 1400), 'cover/cover.jpg');
 }
 

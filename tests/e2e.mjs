@@ -2,7 +2,7 @@
 // 运行：npm run build && npm run test:e2e
 // 可用环境变量 CHROME_PATH 指定浏览器路径。
 //
-// 覆盖：首页、纪念天数、时间轴排序与多图、筛选、详情页、大图浏览与切换、触摸滑动、
+// 覆盖：首页、记录天数、时间轴排序与多图、筛选、详情页、大图浏览与切换、触摸滑动、
 // 图片懒加载、手机与桌面布局（无横向溢出）、子路径部署、刷新与 404、主题切换。
 
 import { createServer } from 'node:http';
@@ -49,8 +49,8 @@ const MIME = {
   '.webp': 'image/webp',
 };
 
-// 模拟 GitHub Pages 项目站点：https://<user>.github.io/<repo>/ -> /two-memories/
-const BASE_PREFIX = '/two-memories';
+// 模拟 GitHub Pages 项目站点：https://<user>.github.io/<repo>/ -> /vrc-archive/
+const BASE_PREFIX = '/vrc-archive';
 
 function startServer() {
   const server = createServer((req, res) => {
@@ -152,9 +152,9 @@ async function main() {
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
 
     // ---------- 首页 ----------
-    await check('首页正常显示（标题、头像、背景图、时间轴入口）', async () => {
-      assert.equal(await page.locator('.hero__title').textContent(), '拾光');
-      assert.equal(await page.locator('.person__avatar').count(), 2);
+    await check('首页正常显示（标题、背景图、时间轴入口）', async () => {
+      assert.equal(await page.locator('.hero__title').textContent(), 'VRC 拾光');
+      assert.equal(await page.locator('.person__avatar').count(), 0);
       assert.equal(await page.locator('.hero__bg').count(), 1);
       assert.equal(await page.locator('.hero__cta').getAttribute('href'), '#/timeline');
       await waitForImages(page);
@@ -164,17 +164,10 @@ async function main() {
       assert.deepEqual(broken, [], `有图片加载失败：${broken.join(', ')}`);
     });
 
-    await check('首页纪念日与相识天数正确（页面显示与计算一致）', async () => {
-      const shown = await page.locator('[data-days-since]').textContent();
-      const expected = await page.evaluate(() => {
-        const now = new Date();
-        const start = Date.UTC(2025, 9, 7);
-        const end = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-        return Math.floor((end - start) / 86400000) + 1;
-      });
-      assert.equal(Number(shown.replace(/,/g, '')), expected);
-      assert.match(await page.locator('.stat__value--date').textContent(), /2025\.10\.07/);
-      assert.match(await page.locator('.reminder__main').textContent(), /第 \d+ 周年/);
+    await check('首页不再显示记录天数、记录起点与随机回顾', async () => {
+      assert.equal(await page.locator('[data-days-since]').count(), 0);
+      assert.equal(await page.locator('.stat__value--date').count(), 0);
+      assert.equal(await page.locator('.reminder__link').count(), 0);
     });
 
     await check('首页无横向溢出（390px 手机）', async () => {
@@ -200,7 +193,7 @@ async function main() {
       const count = await first.locator('.memory__photo').count();
       assert.ok(count >= 2, '最新一条应有多张照片');
       const thumbs = await first.locator('.memory__photo img').evaluateAll((imgs) => imgs.map((img) => img.currentSrc || img.src));
-      assert.ok(thumbs.every((src) => src.includes('/two-memories/images/optimized/')), `缩略图路径不正确：${thumbs.join(', ')}`);
+      assert.ok(thumbs.every((src) => src.includes('/vrc-archive/images/optimized/')), `缩略图路径不正确：${thumbs.join(', ')}`);
       assert.ok(thumbs.every((src) => src.includes('.thumb.webp')));
       assert.ok((await first.locator('img').evaluateAll((imgs) => imgs.map((i) => i.loading))).every((l) => l === 'lazy'));
     });
@@ -215,18 +208,18 @@ async function main() {
       assert.ok(natural.w > 0 && natural.h > 0);
     });
 
-    await check('分类筛选正常（旅行 -> 2 条）', async () => {
-      await page.locator('.chip[data-filter="category"][data-value="旅行"]').click();
-      await page.waitForFunction(() => document.querySelector('.filters__count')?.textContent.includes('共 2 条'));
+    await check('分类筛选正常（世界探索 -> 5 条）', async () => {
+      await page.locator('.chip[data-filter="category"][data-value="世界探索"]').click();
+      await page.waitForFunction(() => document.querySelector('.filters__count')?.textContent.includes('共 5 条'));
       const titles = await page.locator('.memory__title').allTextContents();
-      assert.ok(titles.every((title) => ['去海边的周末', '夏天的烟火'].includes(title.trim())));
+      assert.ok(titles.every((title) => ['星海小屋的夜晚', '初雪与热可可', '海边的傍晚', '一起看日落', '夏天的烟火'].includes(title.trim())));
       assert.ok(page.url().includes('category='));
-      assert.equal(await page.locator('.chip[data-filter="category"][data-value="旅行"]').getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('.chip[data-filter="category"][data-value="世界探索"]').getAttribute('aria-pressed'), 'true');
     });
 
     await check('年份筛选正常（2026 -> 6 条）', async () => {
       await page.locator('.chip[data-filter="year"][data-value="2026"]').click();
-      await page.waitForFunction(() => document.querySelector('.filters__count')?.textContent.includes('共 2 条'));
+      await page.waitForFunction(() => document.querySelector('.filters__count')?.textContent.includes('共 5 条'));
       const year = await page.locator('.year-block__year').first().textContent();
       assert.equal(year.trim(), '2026');
     });
@@ -243,8 +236,8 @@ async function main() {
 
     await check('详情页展示完整文字与全部照片', async () => {
       assert.match(page.url(), /#\/memory\/20261220-001/);
-      assert.equal((await page.locator('.detail__title').textContent()).trim(), '一起度过的一个夜晚');
-      assert.match(await page.locator('.detail__text').textContent(), /希望以后还能留下更多这样的回忆/);
+      assert.equal((await page.locator('.detail__title').textContent()).trim(), '星海小屋的夜晚');
+      assert.match(await page.locator('.detail__text').textContent(), /两个人坐在台阶上聊了很久/);
       assert.equal(await page.locator('.detail__gallery .memory__photo').count(), 3);
       await waitForImages(page);
       const broken = await page.evaluate(() =>
@@ -258,7 +251,7 @@ async function main() {
       assert.equal(response.status(), 200);
       await page.waitForSelector('.detail-page');
       assert.match(page.url(), /#\/memory\/20261220-001/);
-      assert.equal((await page.locator('.detail__title').textContent()).trim(), '一起度过的一个夜晚');
+      assert.equal((await page.locator('.detail__title').textContent()).trim(), '星海小屋的夜晚');
     });
 
     // ---------- 大图浏览器 ----------
@@ -267,9 +260,9 @@ async function main() {
 
     await check('大图浏览器打开，显示计数与说明', async () => {
       assert.equal(await page.locator('.lightbox__counter').textContent(), '1 / 3');
-      assert.equal(await page.locator('.lightbox__caption').textContent(), '当天的第一张照片');
+      assert.equal(await page.locator('.lightbox__caption').textContent(), '屋顶上的灯');
       const src = await page.locator('.lightbox__img').getAttribute('src');
-      assert.ok(src.endsWith('/two-memories/images/optimized/memories/2026-12-20/01.webp'));
+      assert.ok(src.endsWith('/vrc-archive/images/optimized/memories/2026-12-20/01.webp'));
       await page.waitForFunction(() => {
         const img = document.querySelector('.lightbox__img');
         return img && img.complete && img.naturalWidth > 0;
@@ -374,7 +367,7 @@ async function main() {
       assert.ok(theme === 'dark' || theme === 'light');
       await page.reload({ waitUntil: 'networkidle' });
       assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme);
-      assert.equal(await page.evaluate(() => localStorage.getItem('two-memories:theme')), theme);
+      assert.equal(await page.evaluate(() => localStorage.getItem('vrc-archive:theme')), theme);
     });
 
     // ---------- 桌面布局 ----------

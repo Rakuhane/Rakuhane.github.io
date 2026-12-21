@@ -1,8 +1,8 @@
 {
-  "name": "two-memories",
+  "name": "vrc-archive",
   "version": "1.0.0",
   "private": true,
-  "description": "两个人的私人纪念相册 —— 纯静态网站，部署于 GitHub Pages",
+  "description": "VRC 拾光 —— VRChat 记录册，纯静态网站，部署于 GitHub Pages",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "validate": "node scripts/validate-content.mjs",
     "memory:new": "node scripts/new-memory.mjs",
+    "admin": "node scripts/admin.mjs",
     "test": "node --test tests/unit/*.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "test:responsive": "node tests/e2e-responsive.mjs",

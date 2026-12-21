@@ -24,7 +24,7 @@ export function getGallery(key) {
  * @param {boolean} [options.wide] 是否占满整行
  */
 export function renderFigure({ gallery, index, image, base, useFull = false, showCaption = true, wide = false }) {
-  const alt = image.alt || image.caption || '回忆照片';
+  const alt = image.alt || image.caption || '记录照片';
   const label = image.caption || image.alt || `第 ${index + 1} 张照片`;
   const source = useFull ? image.src : thumbnailOf(image);
   return `<figure class="memory__figure${wide ? ' memory__figure--wide' : ''}">

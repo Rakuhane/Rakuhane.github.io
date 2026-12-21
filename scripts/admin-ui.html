@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VRC 拾光 · 本地管理台</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f4ef;
+        --panel: #fffdf9;
+        --ink: #2c2a26;
+        --muted: #7c766b;
+        --line: #e4dfd4;
+        --accent: #c96f4a;
+        --accent-soft: #f4e4da;
+        --danger: #b8483c;
+        --ok: #3d7a52;
+        font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.6; }
+      button, input, textarea, select { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      header.top {
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--line);
+        position: sticky; top: 0; z-index: 5;
+      }
+      header.top h1 { font-size: 17px; margin: 0; letter-spacing: 0.04em; }
+      header.top .hint { color: var(--muted); font-size: 12px; }
+      .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: calc(100vh - 56px); }
+      aside { border-right: 1px solid var(--line); background: var(--panel); padding: 16px; overflow: auto; }
+      aside h2 { font-size: 13px; color: var(--muted); margin: 0 0 10px; font-weight: 600; letter-spacing: 0.06em; }
+      .record-list { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; }
+      .record-list li button {
+        width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
+        border-radius: 8px; padding: 8px 10px; display: grid; gap: 2px;
+      }
+      .record-list li button:hover { background: var(--accent-soft); }
+      .record-list li button.active { border-color: var(--accent); background: var(--accent-soft); }
+      .record-list .date { font-size: 12px; color: var(--muted); }
+      .record-list .title { font-weight: 600; }
+      main { padding: 22px 26px 60px; max-width: 980px; }
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+      .card h3 { margin: 0 0 12px; font-size: 15px; }
+      .row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 10px; }
+      label.field { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+      label.field input, label.field textarea, label.field select {
+        width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; background: #fff;
+      }
+      label.field textarea { min-height: 90px; resize: vertical; }
+      .btn {
+        border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 7px 12px;
+      }
+      .btn:hover { border-color: var(--accent); }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .btn.danger { color: var(--danger); border-color: #e4c3bd; }
+      .btn.small { padding: 3px 8px; font-size: 12px; }
+      .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+      .muted { color: var(--muted); font-size: 12px; }
+      .images { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+      .image-card { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; display: grid; }
+      .image-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #eee; }
+      .image-card .meta { padding: 8px; display: grid; gap: 6px; }
+      .image-card .meta input { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; font-size: 12px; }
+      .image-card .actions { display: flex; gap: 4px; flex-wrap: wrap; }
+      .toast {
+        position: fixed; right: 20px; bottom: 20px; background: #2c2a26; color: #fff;
+        padding: 9px 14px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s;
+        max-width: 420px; z-index: 10;
+      }
+      .toast.show { opacity: 1; }
+      .toast.error { background: var(--danger); }
+      .toast.ok { background: var(--ok); }
+      pre.output { background: #1f1e1b; color: #e8e4da; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; }
+      @media (max-width: 760px) {
+        .layout { grid-template-columns: 1fr; }
+        aside { border-right: 0; border-bottom: 1px solid var(--line); }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <h1>VRC 拾光 · 本地管理台</h1>
+        <div class="hint">只在本机运行；保存会直接写入 src/data 和 public/images，记得用 git 检查并提交。</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="btn-new">＋ 新增记录</button>
+        <button class="btn" id="btn-site">站点设置</button>
+        <button class="btn" id="btn-validate">运行内容校验</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside>
+        <h2>记录列表（按日期倒序）</h2>
+        <ul class="record-list" id="record-list"></ul>
+        <button class="btn" id="btn-new-2">＋ 新增记录</button>
+      </aside>
+      <main>
+        <div id="editor"></div>
+        <div id="site-editor" hidden></div>
+        <div id="validate-output"></div>
+      </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const state = { memories: [], site: {}, selectedId: null, isNew: false };
+      const $ = (selector) => document.querySelector(selector);
+      const toastEl = $('#toast');
+
+      function toast(message, kind = '') {
+        toastEl.textContent = message;
+        toastEl.className = `toast show ${kind}`;
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => { toastEl.className = 'toast'; }, 3200);
+      }
+
+      async function api(url, options = {}) {
+        const response = await fetch(url, options);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `请求失败（${response.status}）`);
+        return data;
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      }
+
+      function previewUrl(path) {
+        if (!path) return '';
+        return `/preview/${String(path).replace(/^\/+/, '')}`;
+      }
+
+      async function reload(selectedId = state.selectedId) {
+        const data = await api('/api/state');
+        state.memories = data.memories ?? [];
+        state.site = data.site ?? {};
+        state.selectedId = selectedId;
+        state.isNew = false;
+        renderList();
+        renderEditor();
+      }
+
+      function renderList() {
+        const list = $('#record-list');
+        list.innerHTML = state.memories
+          .map((memory) => `<li><button data-id="${escapeHtml(memory.id)}" class="${memory.id === state.selectedId && !state.isNew ? 'active' : ''}">
+            <span class="date">${escapeHtml(memory.date)} · ${memory.images?.length ?? 0} 张</span>
+            <span class="title">${escapeHtml(memory.title)}</span>
+          </button></li>`)
+          .join('');
+        for (const button of list.querySelectorAll('button')) {
+          button.addEventListener('click', () => {
+            state.selectedId = button.dataset.id;
+            state.isNew = false;
+            renderList();
+            renderEditor();
+            $('#site-editor').hidden = true;
+            $('#editor').hidden = false;
+          });
+        }
+      }
+
+      function currentMemory() {
+        if (state.isNew) return null;
+        return state.memories.find((memory) => memory.id === state.selectedId) ?? null;
+      }
+
+      function renderEditor() {
+        const editor = $('#editor');
+        const memory = currentMemory();
+        if (!memory && !state.isNew) {
+          editor.innerHTML = `<div class="card"><h3>还没有选中记录</h3><p class="muted">从左侧选择一条记录，或点击“新增记录”。</p></div>`;
+          return;
+        }
+        const m = memory ?? {
+          id: '',
+          date: new Date().toISOString().slice(0, 10),
+          title: '',
+          description: '',
+          location: 'VRChat · ',
+          category: [],
+          images: [],
+        };
+        const categories = Array.isArray(m.category) ? m.category.join(', ') : '';
+        editor.innerHTML = `
+          <div class="card">
+            <h3>${memory ? '编辑记录' : '新增记录'} <span class="muted">${memory ? escapeHtml(m.id) : '保存后自动生成 id'}</span></h3>
+            <div class="row">
+              <label class="field">日期（YYYY-MM-DD）
+                <input id="f-date" type="date" value="${escapeHtml(m.date)}" />
+              </label>
+              <label class="field">标题
+                <input id="f-title" type="text" value="${escapeHtml(m.title)}" placeholder="例如：星海小屋的夜晚" />
+              </label>
+            </div>
+            <div class="row">
+              <label class="field">地点 / 世界（可留空）
+                <input id="f-location" type="text" value="${escapeHtml(m.location)}" placeholder="VRChat · 世界名" />
+              </label>
+              <label class="field">分类（逗号分隔）
+                <input id="f-category" type="text" value="${escapeHtml(categories)}" placeholder="世界探索, 拍照留念" />
+              </label>
+            </div>
+            <label class="field">正文（换行会保留）
+              <textarea id="f-description" placeholder="写这次在 VRChat 里发生了什么">${escapeHtml(m.description)}</textarea>
+            </label>
+            <div class="toolbar" style="margin-top:12px">
+              <button class="btn primary" id="btn-save">保存记录</button>
+              ${memory ? '<button class="btn danger" id="btn-delete">删除记录</button>' : ''}
+              <span class="muted" id="save-hint"></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>照片（${(m.images ?? []).length} 张）</h3>
+            <div class="toolbar">
+              <input type="file" id="f-files" accept="image/jpeg,image/png,image/webp" multiple />
+              <button class="btn primary" id="btn-upload">上传所选照片</button>
+              <span class="muted">支持 jpg / png / webp，会自动生成大图与缩略图</span>
+            </div>
+            ${memory ? renderImages(memory) : '<p class="muted">新增记录并保存后，再上传照片。</p>'}
+          </div>`;
+
+        $('#btn-save').addEventListener('click', saveMemory);
+        if ($('#btn-delete')) $('#btn-delete').addEventListener('click', deleteMemory);
+        if ($('#btn-upload')) $('#btn-upload').addEventListener('click', uploadPhotos);
+        if (memory) bindImageEvents(memory);
+      }
+
+      function renderImages(memory) {
+        if (!memory.images?.length) return '<p class="muted">这条记录还没有照片。</p>';
+        return `<div class="images">${memory.images
+          .map(
+            (image, index) => `<div class="image-card" data-index="${index}">
+              <img src="${escapeHtml(previewUrl(image.thumb || image.src))}" alt="${escapeHtml(image.alt || '')}" loading="lazy" />
+              <div class="meta">
+                <input data-field="alt" type="text" value="${escapeHtml(image.alt ?? '')}" placeholder="alt（图片描述，给读屏和搜索用）" />
+                <input data-field="caption" type="text" value="${escapeHtml(image.caption ?? '')}" placeholder="照片文案" />
+                <div class="actions">
+                  <button class="btn small" data-action="up" ${index === 0 ? 'disabled' : ''}>上移</button>
+                  <button class="btn small" data-action="down" ${index === memory.images.length - 1 ? 'disabled' : ''}>下移</button>
+                  <button class="btn small" data-action="save">保存文案</button>
+                  <button class="btn small danger" data-action="remove">移除</button>
+                </div>
+              </div>
+            </div>`,
+          )
+          .join('')}</div>`;
+      }
+
+      function bindImageEvents(memory) {
+        const root = $('#editor');
+        root.querySelectorAll('.image-card').forEach((card) => {
+          const index = Number(card.dataset.index);
+          card.querySelector('[data-action="save"]').addEventListener('click', async () => {
+            try {
+              await api(`/api/memory/${encodeURIComponent(memory.id)}/image`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  index,
+                  alt: card.querySelector('[data-field="alt"]').value,
+                  caption: card.querySelector('[data-field="caption"]').value,
+                }),
+              });
+              toast('照片文案已保存', 'ok');
+              await reload(memory.id);
+            } catch (error) { toast(error.message, 'error'); }
+          });
+          card.querySelector('[data-action="up"]').addEventListener('click', () => moveImage(memory.id, index, -1));
+          card.querySelector('[data-action="down"]').addEventListener('click', () => moveImage(memory.id, index, 1));
+          card.querySelector('[data-action="remove"]').addEventListener('click', async () => {
+            if (!confirm('确定移除这张照片吗？如果文件不再被其他记录使用，也会删除原图与优化图。')) return;
+            try {
+              await api(`/api/memory/${encodeURIComponent(memory.id)}/image?index=${index}`, { method: 'DELETE' });
+              toast('照片已移除', 'ok');
+              await reload(memory.id);
+            } catch (error) { toast(error.message, 'error'); }
+          });
+        });
+      }
+
+      async function moveImage(id, index, offset) {
+        try {
+          await api(`/api/memory/${encodeURIComponent(id)}/image/move`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ index, offset }),
+          });
+          await reload(id);
+        } catch (error) { toast(error.message, 'error'); }
+      }
+
+      async function saveMemory() {
+        const memory = currentMemory();
+        const payload = {
+          id: memory?.id,
+          date: $('#f-date').value,
+          title: $('#f-title').value,
+          description: $('#f-description').value,
+          location: $('#f-location').value,
+          category: $('#f-category').value,
+          images: memory?.images ?? [],
+        };
+        try {
+          const data = await api('/api/memory', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ memory: payload, isNew: !memory }),
+          });
+          toast('记录已保存', 'ok');
+          await reload(data.memory.id);
+        } catch (error) { toast(error.message, 'error'); }
+      }
+
+      async function deleteMemory() {
+        const memory = currentMemory();
+        if (!memory) return;
+        if (!confirm(`确定删除记录“${memory.title}”吗？这不会自动删除照片文件。`)) return;
+        try {
+          await api(`/api/memory/${encodeURIComponent(memory.id)}`, { method: 'DELETE' });
+          toast('记录已删除', 'ok');
+          state.selectedId = null;
+          await reload(null);
+        } catch (error) { toast(error.message, 'error'); }
+      }
+
+      async function uploadPhotos() {
+        const memory = currentMemory();
+        if (!memory) { toast('请先保存记录', 'error'); return; }
+        const input = $('#f-files');
+        const files = [...input.files];
+        if (!files.length) { toast('请先选择照片', 'error'); return; }
+        for (const file of files) {
+          const hint = $('#save-hint');
+          if (hint) hint.textContent = `正在上传 ${file.name}…`;
+          try {
+            const data = await api(`/api/memory/${encodeURIComponent(memory.id)}/images?name=${encodeURIComponent(file.name)}`, {
+              method: 'POST',
+              body: file,
+              headers: { 'Content-Type': 'application/octet-stream' },
+            });
+            memory.images = data.memory.images;
+          } catch (error) { toast(`${file.name}：${error.message}`, 'error'); }
+        }
+        toast('照片上传完成', 'ok');
+        await reload(memory.id);
+      }
+
+      function renderSiteEditor() {
+        const s = state.site;
+        $('#site-editor').innerHTML = `
+          <div class="card">
+            <h3>站点设置</h3>
+            <div class="row">
+              <label class="field">标题<input id="s-title" value="${escapeHtml(s.title ?? '')}" /></label>
+              <label class="field">副标题<input id="s-subtitle" value="${escapeHtml(s.subtitle ?? '')}" /></label>
+            </div>
+            <div class="row">
+              <label class="field">页眉小字<input id="s-eyebrow" value="${escapeHtml(s.eyebrow ?? '')}" /></label>
+              <label class="field">封面图路径<input id="s-cover" value="${escapeHtml(s.cover ?? '')}" /></label>
+            </div>
+            <label class="field">封面旁的小字<input id="s-heroNote" value="${escapeHtml(s.heroNote ?? '')}" /></label>
+            <label class="field">页脚文字<input id="s-footerNote" value="${escapeHtml(s.footerNote ?? '')}" /></label>
+            <div class="toolbar" style="margin-top:14px">
+              <button class="btn primary" id="btn-save-site">保存站点设置</button>
+            </div>
+          </div>`;
+        $('#btn-save-site').addEventListener('click', saveSite);
+      }
+
+      async function saveSite() {
+        const payload = {
+          title: $('#s-title').value,
+          subtitle: $('#s-subtitle').value,
+          eyebrow: $('#s-eyebrow').value,
+          cover: $('#s-cover').value,
+          heroNote: $('#s-heroNote').value,
+          footerNote: $('#s-footerNote').value,
+        };
+        try {
+          await api('/api/site', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          toast('站点设置已保存', 'ok');
+          await reload(state.selectedId);
+          $('#site-editor').hidden = false;
+          $('#editor').hidden = true;
+        } catch (error) { toast(error.message, 'error'); }
+      }
+
+      $('#btn-new').addEventListener('click', () => {
+        state.isNew = true;
+        state.selectedId = null;
+        renderList();
+        renderEditor();
+        $('#site-editor').hidden = true;
+        $('#editor').hidden = false;
+      });
+      $('#btn-new-2').addEventListener('click', () => $('#btn-new').click());
+      $('#btn-site').addEventListener('click', async () => {
+        if (!state.site.title && !state.memories.length) await reload();
+        renderSiteEditor();
+        $('#site-editor').hidden = false;
+        $('#editor').hidden = true;
+      });
+      $('#btn-validate').addEventListener('click', async () => {
+        try {
+          const data = await api('/api/validate', { method: 'POST' });
+          $('#validate-output').innerHTML = `<div class="card"><h3>内容校验结果</h3><pre class="output">${escapeHtml(data.output)}</pre></div>`;
+        } catch (error) { toast(error.message, 'error'); }
+      });
+
+      reload().catch((error) => toast(error.message, 'error'));
+    </script>
+  </body>
+</html>

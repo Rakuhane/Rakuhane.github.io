@@ -2,7 +2,7 @@
 import { site } from '../data/site.js';
 import { icon } from '../lib/icons.js';
 
-const THEME_KEY = 'two-memories:theme';
+const THEME_KEY = 'vrc-archive:theme';
 
 export function getStoredTheme() {
   try {
@@ -54,7 +54,7 @@ export function renderHeader(active) {
       </a>
       <nav class="nav" aria-label="主导航">
         <a class="nav__link" href="#/" ${active === 'home' ? 'aria-current="page"' : ''}>首页</a>
-        <a class="nav__link" href="#/timeline" ${active === 'timeline' ? 'aria-current="page"' : ''}>回忆时间轴</a>
+        <a class="nav__link" href="#/timeline" ${active === 'timeline' ? 'aria-current="page"' : ''}>记录时间轴</a>
         <button class="theme-toggle" type="button" aria-label="切换主题"></button>
       </nav>
     </div>

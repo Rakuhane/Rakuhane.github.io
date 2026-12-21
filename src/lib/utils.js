@@ -1,11 +1,23 @@
 // 与页面无关的纯函数工具：日期计算、排序、筛选、路径解析等。
 // 这些函数同时被单元测试直接导入。
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
-const CATEGORY_ORDER = ['日常生活', '旅行', 'VRChat', '特别纪念日', '其他'];
+// 常用分类的展示顺序；未列出的自定义分类会按名称排在后面。
+const CATEGORY_ORDER = ['世界探索', '好友相聚', '拍照留念', '活动演出', '主题装扮', '其他'];
+
+/** 从标题自动生成 URL 友好的 slug（保留中文、字母、数字与连字符）。 */
+export function slugifyTitle(title) {
+  const slug = String(title ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-')
+    .replace(/[^\p{L}\p{N}-]+/gu, '')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
+  return slug;
+}
 
 /** 解析 YYYY-MM-DD 为 { y, m, d }，并校验日期真实存在。 */
 export function parseISODate(dateStr) {
@@ -25,50 +37,6 @@ export function parseISODate(dateStr) {
     throw new Error(`不存在的日期：${dateStr}`);
   }
   return { y, m, d };
-}
-
-/**
- * 计算“相识第几天”。纪念日当天记为第 1 天。
- * 使用 UTC 日期计算，避免时区与夏令时造成 ±1 天误差。
- */
-export function daysTogether(anniversary, now = new Date()) {
-  const { y, m, d } = parseISODate(anniversary);
-  const start = Date.UTC(y, m - 1, d);
-  const end = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const days = Math.floor((end - start) / MS_PER_DAY) + 1;
-  return Math.max(1, days);
-}
-
-/**
- * 计算下一次纪念日（只按月和日，不看年份）。
- * 返回 { date: 'YYYY-MM-DD', days: 距离天数, years: 是第几周年 }。
- * 当天即为纪念日时 days = 0。2 月 29 日的纪念日在平年按 2 月 28 日处理。
- */
-export function nextAnniversary(anniversary, now = new Date()) {
-  const { y, m, d } = parseISODate(anniversary);
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const pad = (n) => String(n).padStart(2, '0');
-
-  const makeTarget = (year) => {
-    const lastDay = new Date(Date.UTC(year, m, 0)).getUTCDate();
-    const day = Math.min(d, lastDay);
-    return {
-      time: Date.UTC(year, m - 1, day),
-      date: `${year}-${pad(m)}-${pad(day)}`,
-    };
-  };
-
-  let year = now.getFullYear();
-  let target = makeTarget(year);
-  if (target.time < today) {
-    year += 1;
-    target = makeTarget(year);
-  }
-  return {
-    date: target.date,
-    days: Math.round((target.time - today) / MS_PER_DAY),
-    years: year - y,
-  };
 }
 
 /** 按指定风格格式化日期。 */

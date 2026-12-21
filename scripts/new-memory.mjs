@@ -1,10 +1,11 @@
-// 新增回忆的辅助脚本：根据原始图片自动生成 memories.json 里的图片条目。
+// 新增记录条目的辅助脚本：根据原始图片自动生成 memories.json 里的图片条目。
 // 用法：
 //   1. 把照片放进 public/images/memories/<YYYY-MM-DD>/
 //   2. 运行 npm run images:optimize
 //   3. 运行 npm run memory:new -- 2026-12-21 "标题" "分类1,分类2"
 // 脚本只会打印一段可直接粘贴到 memories.json 的 JSON（不会自动修改文件，避免破坏格式）。
-// 也可以加 --append 直接追加到 memories.json 末尾（会保留原有缩进）。
+// 也可以加 --append 直接追加到 memories.json（会保留原有缩进）。
+// 想更方便地新增/修改记录和上传照片，可运行 npm run admin 打开本地管理台。
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,8 +55,8 @@ const id = `${date.replaceAll('-', '')}-${String(sameDayCount + 1).padStart(3, '
 const record = {
   id,
   date,
-  title: title || '未命名回忆',
-  description: '在这里写一段这段回忆的文字。',
+  title: title || '未命名记录',
+  description: '在这里写一段这次记录的说明。',
   location: '',
   category: categories ? categories.split(/[,，]/).map((c) => c.trim()).filter(Boolean) : [],
   images: scanned.map((item) => ({
@@ -75,7 +76,7 @@ console.log(JSON.stringify(record, null, 2));
 
 if (append) {
   memories.push(record);
-  memories.sort((a, b) => naturalSort(a.date, b.date) || naturalSort(a.id, b.id));
+  memories.sort((a, b) => naturalSort(b.date, a.date) || naturalSort(b.id, a.id));
   fs.writeFileSync(memoriesFile, `${JSON.stringify(memories, null, 2)}\n`, 'utf8');
   console.log(`\n已追加到 src/data/memories.json（id：${id}）。请打开文件补充 description、location、alt、caption。`);
 } else {

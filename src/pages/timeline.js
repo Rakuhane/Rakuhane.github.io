@@ -1,4 +1,4 @@
-// 回忆时间轴：按年份分组、按日期从新到旧，支持分类与年份筛选，筛选状态写入 URL。
+// 记录时间轴：按年份分组、按日期从新到旧，支持分类与年份筛选，筛选状态写入 URL。
 import {
   escapeHtml,
   sortMemories,
@@ -30,12 +30,12 @@ export function renderTimeline(memories, filters = {}) {
 
   return `<main id="main" class="page timeline-page">
     <div class="page-head">
-      <p class="eyebrow">Our Timeline</p>
-      <h1 class="page-head__title">回忆时间轴</h1>
+      <p class="eyebrow">VRChat Timeline</p>
+      <h1 class="page-head__title">记录时间轴</h1>
       <p class="page-head__desc">按记录日期从新到旧排列。点开任意一条，可以慢慢读、慢慢看。</p>
     </div>
 
-    <div class="filters" role="region" aria-label="筛选回忆">
+    <div class="filters" role="region" aria-label="筛选记录">
       <div class="filters__row">
         <div class="filters__group" role="group" aria-label="按分类筛选">
           <span class="filters__label">分类</span>
@@ -66,10 +66,10 @@ function renderChips(type, options, active) {
 function renderGroups(groups) {
   return groups
     .map(
-      (group) => `<section class="year-block" data-year="${escapeHtml(group.year)}" aria-label="${escapeHtml(group.year)} 年的回忆">
+      (group) => `<section class="year-block" data-year="${escapeHtml(group.year)}" aria-label="${escapeHtml(group.year)} 年的记录">
         <div class="year-block__head">
           <h2 class="year-block__year">${escapeHtml(group.year)}</h2>
-          <span class="year-block__label">${group.memories.length} 条回忆</span>
+          <span class="year-block__label">${group.memories.length} 条记录</span>
         </div>
         <div class="year-block__list">
           ${group.memories.map((memory) => renderMemory(memory)).join('')}
@@ -81,9 +81,9 @@ function renderGroups(groups) {
 
 function renderEmpty() {
   return `<div class="empty">
-    <p class="empty__title">没有找到符合条件的回忆</p>
+    <p class="empty__title">没有找到符合条件的记录</p>
     <p class="empty__text">换一个分类或年份试试，或者清除筛选查看全部。</p>
-    <div class="empty__action"><button class="btn btn--ghost" type="button" data-reset-filters>查看全部回忆</button></div>
+    <div class="empty__action"><button class="btn btn--ghost" type="button" data-reset-filters>查看全部记录</button></div>
   </div>`;
 }
 
