@@ -110,16 +110,22 @@ test('多图记录渲染全部图片按钮，单图记录有单图样式', () =>
 });
 
 test('首页渲染完整', () => {
-  const html = renderHome(memories);
+  const html = renderHome();
   assert.match(html, /hero__bg/);
-  assert.match(html, /latest__title/);
+  assert.match(html, /home-photo/);
+  assert.match(html, /images\/optimized\/home\/decor\.webp/);
+  assert.doesNotMatch(html, /latest__title/);
+  assert.doesNotMatch(html, /latest-card/);
+  assert.doesNotMatch(html, /新的记录/);
+  assert.doesNotMatch(html, /查看全部记录/);
+  assert.doesNotMatch(html, /#\/memory\//);
+  assert.doesNotMatch(html, /#\/timeline/);
   assert.doesNotMatch(html, /person__avatar/);
   assert.doesNotMatch(html, /记录至今/);
   assert.doesNotMatch(html, /记录起点/);
   assert.doesNotMatch(html, /reminder/);
-  assert.match(html, /#\/timeline/);
+  assert.match(html, /打开回忆册/);
   assert.match(html, /https:\/\/docs\.qq\.com\/slide\/DSHVBSWtmdnhmVE9Z/);
-  assert.match(html, /#\/memory\//);
 });
 
 test('XSS：内容里的特殊字符被转义', () => {

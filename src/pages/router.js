@@ -34,7 +34,7 @@ export function resolveRoute(hash, data = defaultMemories) {
   const { segments, query } = parseHash(hash);
 
   if (segments.length === 0) {
-    return { name: 'home', html: renderHome(data), title: '首页' };
+    return { name: 'home', html: renderHome(), title: '首页' };
   }
   if (segments[0] === 'timeline' && segments.length === 1) {
     const filters = queryToFilters(query);

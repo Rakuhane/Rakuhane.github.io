@@ -4,10 +4,12 @@
 // 输入：
 //   public/images/memories/<YYYY-MM-DD>/*.{jpg,jpeg,png,webp}
 //   public/images/cover/*.{jpg,jpeg,png,webp}
+//   public/images/home/*.{jpg,jpeg,png,webp}
 // 输出：
 //   public/images/optimized/memories/<YYYY-MM-DD>/<name>.webp      大图（最长边 2000px）
 //   public/images/optimized/memories/<YYYY-MM-DD>/<name>.thumb.webp 缩略图（最长边 640px）
 //   public/images/optimized/cover/<name>.webp                       封面（最长边 2200px）
+//   public/images/optimized/home/<name>.webp                        首页装饰图（最长边 2000px）
 // 说明：
 //   - 只压缩、不裁剪，保留原始宽高比；
 //   - 已是最新的文件会跳过（按修改时间判断）；
@@ -95,7 +97,18 @@ async function main() {
     }
   }
 
-  // 2. 封面
+  // 2. 首页装饰照片
+  const homeDir = path.join(imageRoot, 'home');
+  const homeOut = path.join(imageRoot, 'optimized', 'home');
+  for (const name of listImages(homeDir)) {
+    const src = path.join(homeDir, name);
+    const target = path.join(homeOut, `${stemOf(name)}.webp`);
+    const r = await encode(src, target, LARGE_MAX, WEBP_OPTIONS);
+    r.skipped ? skipped++ : processed++;
+    if (!r.skipped) console.log(`已处理 home/${name}`);
+  }
+
+  // 3. 封面
   const coverDir = path.join(imageRoot, 'cover');
   const coverOut = path.join(imageRoot, 'optimized', 'cover');
   for (const name of listImages(coverDir)) {

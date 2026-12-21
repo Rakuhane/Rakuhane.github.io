@@ -124,6 +124,7 @@ if (site && typeof site === 'object') {
     warnings.push('site.json 中出现了外部链接，请确认没有引入第三方脚本或追踪服务');
   }
   if (site.cover) checkImagePath(site.cover, 'site.json 的 cover 背景图');
+  if (site.homePhoto) checkImagePath(site.homePhoto, 'site.json 的 homePhoto 装饰图');
 }
 
 // ---------- 输出结果 ----------

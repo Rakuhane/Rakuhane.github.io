@@ -359,6 +359,7 @@ async function saveSite(req, res) {
     'subtitle',
     'eyebrow',
     'cover',
+    'homePhoto',
     'heroNote',
     'footerNote',
   ];

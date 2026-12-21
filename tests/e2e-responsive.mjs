@@ -123,6 +123,8 @@ async function main() {
     await check('320px 宽：首页无统计区且可读', async () => {
       await smallPage.goto(baseUrl, { waitUntil: 'networkidle' });
       assert.equal(await smallPage.locator('.stats').count(), 0);
+      assert.equal(await smallPage.locator('.home-photo img').count(), 1);
+      assert.equal(await smallPage.locator('.latest-card').count(), 0);
       const overflow = await smallPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert.ok(overflow <= 1, `横向溢出 ${overflow}px`);
     });

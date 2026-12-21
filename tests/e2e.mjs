@@ -152,11 +152,17 @@ async function main() {
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
 
     // ---------- 首页 ----------
-    await check('首页正常显示（标题、背景图、回忆册入口）', async () => {
+    await check('首页正常显示（标题、背景图、装饰图、回忆册入口）', async () => {
       const albumUrl = 'https://docs.qq.com/slide/DSHVBSWtmdnhmVE9Z?scene=7d268ded74b84babf6ed7a42QcCix1';
       assert.equal(await page.locator('.hero__title').textContent(), 'VRC 拾光');
       assert.equal(await page.locator('.person__avatar').count(), 0);
       assert.equal(await page.locator('.hero__bg').count(), 1);
+      assert.match(await page.locator('.hero__bg').getAttribute('src'), /images\/optimized\/cover\/cover\.webp$/);
+      assert.equal(await page.locator('.home-photo img').count(), 1);
+      assert.match(await page.locator('.home-photo img').getAttribute('src'), /images\/optimized\/home\/decor\.webp$/);
+      assert.equal(await page.locator('.latest, .latest-card, .link-more').count(), 0);
+      assert.equal((await page.locator('main').textContent()).includes('新的记录'), false);
+      assert.equal((await page.locator('main').textContent()).includes('查看全部记录'), false);
       assert.equal(await page.locator('.hero__cta').getAttribute('href'), albumUrl);
       assert.equal(await page.locator('.hero__cta').getAttribute('target'), '_blank');
       assert.match(await page.locator('.hero__cta').getAttribute('rel'), /noopener/);
@@ -383,7 +389,8 @@ async function main() {
     await check('桌面端首页、时间轴、详情均正常且无横向溢出', async () => {
       await desktopPage.goto(baseUrl, { waitUntil: 'networkidle' });
       await waitForImages(desktopPage);
-      assert.equal(await desktopPage.locator('.latest-card').count(), 2);
+      assert.equal(await desktopPage.locator('.latest-card').count(), 0);
+      assert.equal(await desktopPage.locator('.home-photo img').count(), 1);
       let overflow = await desktopPage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert.ok(overflow <= 1, `首页横向溢出 ${overflow}px`);
 
